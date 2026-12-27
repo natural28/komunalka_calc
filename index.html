@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Калькулятор коммуналки</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-focus: #3b82f6;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-2: #1e293b;
+        --border: #263244;
+        --border-focus: #60a5fa;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --accent: #3b82f6;
+        --accent-hover: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.12);
+        --success: #4ade80;
+        --success-soft: rgba(74, 222, 128, 0.12);
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263244;
+      --border-focus: #60a5fa;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.12);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-focus);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    input.has-suffix {
+      padding-right: 40px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 12px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      pointer-events: none;
+    }
+
+    .residents-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .resident-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .resident-row input[type="text"] {
+      background: var(--surface);
+      padding: 8px 10px;
+      font-size: 0.95rem;
+    }
+
+    .stepper-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      align-items: flex-end;
+    }
+
+    .stepper-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .stepper button {
+      width: 32px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+
+    .stepper button:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .stepper input[type="number"] {
+      width: 48px;
+      height: 36px;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      background: transparent;
+      text-align: center;
+      padding: 0 4px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .stepper input[type="number"]::-webkit-outer-spin-button,
+    .stepper input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .remove-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+      align-self: end;
+    }
+
+    .remove-btn:hover:not(:disabled) {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .remove-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 480px) {
+      .resident-row {
+        grid-template-columns: 1fr auto;
+      }
+      .resident-row .name-input {
+        grid-column: 1 / -1;
+      }
+      .stepper-group {
+        align-items: flex-start;
+      }
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      border-color: var(--border-focus);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .summary-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      margin-top: 2px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .result-name {
+      font-weight: 600;
+      font-size: 1rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-amount {
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .result-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .copy-preview {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .copied-toast {
+      color: var(--success);
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .copied-toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Калькулятор коммуналки</h1>
+        <p>Делит сумму пропорционально дням проживания</p>
+      </div>
+      <button class="icon-btn" id="themeToggle" type="button" title="Переключить тему" aria-label="Переключить тему">
+        🌗
+      </button>
+    </header>
+
+    <!-- Сумма и период -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Параметры расчёта</h2>
+        <span class="badge" id="daysBadge">—</span>
+      </div>
+
+      <label class="field">
+        Общая сумма коммуналки
+        <div class="input-wrap">
+          <input
+            type="text"
+            inputmode="decimal"
+            id="totalInput"
+            class="has-suffix"
+            placeholder="Например: 6500 или 6500,50"
+            value="6000"
+          />
+          <span class="input-suffix">₽</span>
+        </div>
+      </label>
+
+      <div class="grid-2">
+        <label class="field">
+          Начало периода
+          <input type="date" id="dateStart" />
+        </label>
+        <label class="field">
+          Конец периода
+          <input type="date" id="dateEnd" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Жильцы -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          Жильцы
+          <span class="badge" id="residentsCount">0</span>
+        </h2>
+        <button class="btn btn-ghost" id="resetAbsencesBtn" type="button" title="Обнулить отсутствия">
+          Сбросить дни
+        </button>
+      </div>
+
+      <div class="residents-list" id="residentsList"></div>
+
+      <div class="btn-row">
+        <button class="btn" id="addResidentBtn" type="button">+ Добавить жильца</button>
+      </div>
+    </section>
+
+    <!-- Результат -->
+    <section class="card" id="resultCard">
+      <div class="card-header">
+        <h2 class="card-title">Результат</h2>
+        <span class="copied-toast" id="copiedToast">Скопировано ✓</span>
+      </div>
+
+      <div id="resultContent"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "komunalka_calc_v1";
+    const THEME_KEY = "komunalka_theme_v1";
+    const MAX_RESIDENTS = 20;
+
+    const totalInput = document.getElementById("totalInput");
+    const dateStartInput = document.getElementById("dateStart");
+    const dateEndInput = document.getElementById("dateEnd");
+    const daysBadge = document.getElementById("daysBadge");
+    const residentsList = document.getElementById("residentsList");
+    const residentsCount = document.getElementById("residentsCount");
+    const addResidentBtn = document.getElementById("addResidentBtn");
+    const resetAbsencesBtn = document.getElementById("resetAbsencesBtn");
+    const resultContent = document.getElementById("resultContent");
+    const copiedToast = document.getElementById("copiedToast");
+    const themeToggle = document.getElementById("themeToggle");
+
+    // --- Утилиты ---
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function toIsoDate(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function formatRuDate(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}.${m}.${y}`;
+    }
+
+    function pluralDays(n) {
+      const abs = Math.abs(n) % 100;
+      const last = abs % 10;
+      if (abs >= 11 && abs <= 19) return "дней";
+      if (last === 1) return "день";
+      if (last >= 2 && last <= 4) return "дня";
+      return "дней";
+    }
+
+    function parseMoneyToKopecks(text) {
+      const cleaned = String(text || "").trim().replace(/\s+/g, "").replace(",", ".");
+      if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+      const [rubStr, kopStr = ""] = cleaned.split(".");
+      const kopecks = BigInt(rubStr) * 100n + BigInt(kopStr.padEnd(2, "0"));
+      if (kopecks <= 0n) return null;
+      return kopecks;
+    }
+
+    // Точное деление (kopecks * presence) / totalPresence с округлением ROUND_HALF_UP
+    function divRoundHalfUp(numerator, denominator) {
+      const q = numerator / denominator;
+      const r = numerator % denominator;
+      return r * 2n >= denominator ? q + 1n : q;
+    }
+
+    function formatKopecks(kopecks) {
+      const rub = kopecks / 100n;
+      const kop = kopecks % 100n;
+      const rubFormatted = rub.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return `${rubFormatted}.${kop.toString().padStart(2, "0")}`;
+    }
+
+    function formatKopecksPlain(kopecks) {
+      const rub = kopecks / 100n;
+      const kop = kopecks % 100n;
+      return `${rub}.${kop.toString().padStart(2, "0")}`;
+    }
+
+    function calcPeriodDays(startIso, endIso) {
+      if (!startIso || !endIso) return null;
+      const [sy, sm, sd] = startIso.split("-").map(Number);
+      const [ey, em, ed] = endIso.split("-").map(Number);
+      const ds = Date.UTC(sy, sm - 1, sd);
+      const de = Date.UTC(ey, em - 1, ed);
+      return Math.round((de - ds) / 86400000) + 1;
+    }
+
+    // --- Состояние ---
+    function defaultDates() {
+      const now = new Date();
+      const first = new Date(now.getFullYear(), now.getMonth(), 1);
+      const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      return { start: toIsoDate(first), end: toIsoDate(last) };
+    }
+
+    let state = {
+      total: "6000",
+      ...defaultDates(),
+      residents: [
+        { id: crypto.randomUUID ? crypto.randomUUID() : "r1", name: "Аня", absence: 0 },
+        { id: crypto.randomUUID ? crypto.randomUUID() : "r2", name: "Петя", absence: 0 },
+      ],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && Array.isArray(saved.residents) && saved.residents.length > 0) {
+          state.residents = saved.residents.slice(0, MAX_RESIDENTS).map((r, i) => ({
+            id: r.id || `r${i}_${Date.now()}`,
+            name: typeof r.name === "string" ? r.name : "",
+            absence: Number.isInteger(r.absence) && r.absence >= 0 ? r.absence : 0,
+          }));
+        }
+        if (typeof saved.total === "string") state.total = saved.total;
+        if (typeof saved.start === "string" && saved.start) state.start = saved.start;
+        if (typeof saved.end === "string" && saved.end) state.end = saved.end;
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    // --- Тема ---
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const current = document.documentElement.getAttribute("data-theme");
+      if (current === "dark") themeToggle.textContent = "☀️";
+      else if (current === "light") themeToggle.textContent = "🌙";
+      else themeToggle.textContent = "🌗";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      let next;
+      if (!current) next = prefersDark ? "light" : "dark";
+      else next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+      updateThemeIcon();
+    });
+
+    // --- Рендер списка жильцов ---
+    function renderResidents() {
+      residentsList.innerHTML = "";
+      residentsCount.textContent = String(state.residents.length);
+      addResidentBtn.disabled = state.residents.length >= MAX_RESIDENTS;
+
+      const periodDays = calcPeriodDays(state.start, state.end);
+      const maxAbsence = periodDays && periodDays > 0 ? periodDays : 366;
+
+      state.residents.forEach((resident, idx) => {
+        const row = document.createElement("div");
+        row.className = "resident-row";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.className = "name-input";
+        nameInput.placeholder = `Жилец ${idx + 1}`;
+        nameInput.value = resident.name;
+        nameInput.addEventListener("input", (e) => {
+          resident.name = e.target.value;
+          saveState();
+          renderResult();
+        });
+
+        const stepperGroup = document.createElement("div");
+        stepperGroup.className = "stepper-group";
+
+        const stepperLabel = document.createElement("span");
+        stepperLabel.className = "stepper-label";
+        stepperLabel.textContent = "Не было (дней)";
+
+        const stepper = document.createElement("div");
+        stepper.className = "stepper";
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.textContent = "−";
+        minusBtn.setAttribute("aria-label", "Уменьшить дни отсутствия");
+
+        const absInput = document.createElement("input");
+        absInput.type = "number";
+        absInput.min = "0";
+        absInput.max = String(maxAbsence);
+        absInput.value = String(resident.absence);
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.textContent = "+";
+        plusBtn.setAttribute("aria-label", "Увеличить дни отсутствия");
+
+        function setAbsence(val) {
+          const parsed = Number.parseInt(val, 10);
+          const safe = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+          resident.absence = safe;
+          absInput.value = String(safe);
+          saveState();
+          renderResult();
+        }
+
+        minusBtn.addEventListener("click", () => setAbsence(resident.absence - 1));
+        plusBtn.addEventListener("click", () => {
+          const limit = calcPeriodDays(state.start, state.end) || 366;
+          setAbsence(Math.min(resident.absence + 1, Math.max(0, limit)));
+        });
+        absInput.addEventListener("input", (e) => {
+          const v = e.target.value === "" ? 0 : Number.parseInt(e.target.value, 10);
+          resident.absence = Number.isNaN(v) || v < 0 ? 0 : v;
+          saveState();
+          renderResult();
+        });
+
+        stepper.append(minusBtn, absInput, plusBtn);
+        stepperGroup.append(stepperLabel, stepper);
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "remove-btn";
+        removeBtn.textContent = "✕";
+        removeBtn.title = "Удалить жильца";
+        removeBtn.disabled = state.residents.length <= 1;
+        removeBtn.addEventListener("click", () => {
+          if (state.residents.length <= 1) return;
+          state.residents = state.residents.filter((r) => r.id !== resident.id);
+          saveState();
+          renderResidents();
+          renderResult();
+        });
+
+        row.append(nameInput, stepperGroup, removeBtn);
+        residentsList.append(row);
+      });
+    }
+
+    // --- Рендер результата ---
+    let lastCopyText = "";
+
+    function renderResult() {
+      const daysTotal = calcPeriodDays(state.start, state.end);
+      if (daysTotal === null) {
+        daysBadge.textContent = "Укажите даты";
+        resultContent.innerHTML = `<div class="alert alert-error">Выберите дату начала и дату конца периода.</div>`;
+        return;
+      }
+
+      if (daysTotal <= 0) {
+        daysBadge.textContent = "Ошибка дат";
+        resultContent.innerHTML = `<div class="alert alert-error">Дата конца периода не может быть раньше даты начала.</div>`;
+        return;
+      }
+
+      daysBadge.textContent = `${daysTotal} ${pluralDays(daysTotal)}`;
+
+      const totalKopecks = parseMoneyToKopecks(state.total);
+      if (totalKopecks === null) {
+        resultContent.innerHTML = `<div class="alert alert-error">Введите корректную сумму больше нуля (например, 6000 или 6000,50).</div>`;
+        return;
+      }
+
+      // Проверяем отсутствия
+      for (let i = 0; i < state.residents.length; i++) {
+        const r = state.residents[i];
+        const label = r.name.trim() || `Жилец ${i + 1}`;
+        if (r.absence > daysTotal) {
+          resultContent.innerHTML = `<div class="alert alert-error">${escapeHtml(label)} не может отсутствовать больше ${daysTotal} ${pluralDays(daysTotal)}.</div>`;
+          return;
+        }
+      }
+
+      const items = state.residents.map((r, i) => {
+        const name = r.name.trim() || `Жилец ${i + 1}`;
+        const presence = daysTotal - r.absence;
+        return { name, absence: r.absence, presence };
+      });
+
+      const totalPresenceDays = items.reduce((acc, it) => acc + it.presence, 0);
+      if (totalPresenceDays <= 0) {
+        resultContent.innerHTML = `<div class="alert alert-error">Суммарно никто не был в периоде (все дни отсутствовали).</div>`;
+        return;
+      }
+
+      const totalPresenceBig = BigInt(totalPresenceDays);
+      const costPerDayKopecks = divRoundHalfUp(totalKopecks, totalPresenceBig);
+
+      let sumRounded = 0n;
+      const rows = items.map((it) => {
+        const amountKopecks = divRoundHalfUp(totalKopecks * BigInt(it.presence), totalPresenceBig);
+        sumRounded += amountKopecks;
+        const sharePct = (it.presence / totalPresenceDays) * 100;
+        return { ...it, amountKopecks, sharePct };
+      });
+
+      const diffKopecks = sumRounded - totalKopecks;
+
+      // Текст для копирования в чат
+      const copyLines = [
+        `Коммуналка за ${formatRuDate(state.start)} — ${formatRuDate(state.end)} (${daysTotal} ${pluralDays(daysTotal)})`,
+        `Общая сумма: ${formatKopecksPlain(totalKopecks)} руб.`,
+        "",
+        "Результат:",
+        ...rows.map(
+          (r) => `${r.name} должен ${formatKopecksPlain(r.amountKopecks)} руб. (был ${r.presence} ${pluralDays(r.presence)})`
+        ),
+      ];
+      lastCopyText = copyLines.join("\n");
+
+      const diffNote =
+        diffKopecks !== 0n
+          ? `<div class="note">Примечание: из-за округления до копеек сумма долей составляет ${formatKopecks(sumRounded)} ₽ (разница ${diffKopecks > 0n ? "+" : "−"}${formatKopecks(diffKopecks > 0n ? diffKopecks : -diffKopecks)} ₽).</div>`
+          : "";
+
+      resultContent.innerHTML = `
+        <div class="summary-strip">
+          <div class="stat-box">
+            <div class="stat-label">Всего в периоде</div>
+            <div class="stat-value">${daysTotal} ${pluralDays(daysTotal)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Человеко-дней</div>
+            <div class="stat-value">${totalPresenceDays}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">1 человеко-день</div>
+            <div class="stat-value">${formatKopecks(costPerDayKopecks)} ₽</div>
+          </div>
+        </div>
+
+        <div class="result-list">
+          ${rows
+            .map(
+              (r) => `
+            <div class="result-item">
+              <div class="result-top">
+                <span class="result-name">${escapeHtml(r.name)}</span>
+                <span class="result-amount">${formatKopecks(r.amountKopecks)} ₽</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: ${r.sharePct.toFixed(1)}%"></div>
+              </div>
+              <div class="result-meta">
+                <span>Был ${r.presence} ${pluralDays(r.presence)}${r.absence > 0 ? ` · не было ${r.absence}` : ""}</span>
+                <span>${r.sharePct.toFixed(1)}%</span>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+
+        ${diffNote}
+
+        <pre class="copy-preview">${escapeHtml(lastCopyText)}</pre>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="copyBtn" type="button">Скопировать для чата</button>
+        </div>
+      `;
+
+      document.getElementById("copyBtn").addEventListener("click", copyResult);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    async function copyResult() {
+      try {
+        await navigator.clipboard.writeText(lastCopyText);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = lastCopyText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      copiedToast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => copiedToast.classList.remove("visible"), 2000);
+    }
+
+    // --- События ---
+    totalInput.addEventListener("input", (e) => {
+      state.total = e.target.value;
+      saveState();
+      renderResult();
+    });
+
+    dateStartInput.addEventListener("change", (e) => {
+      state.start = e.target.value;
+      saveState();
+      renderResult();
+    });
+
+    dateEndInput.addEventListener("change", (e) => {
+      state.end = e.target.value;
+      saveState();
+      renderResult();
+    });
+
+    addResidentBtn.addEventListener("click", () => {
+      if (state.residents.length >= MAX_RESIDENTS) return;
+      state.residents.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : `r_${Date.now()}_${Math.random()}`,
+        name: "",
+        absence: 0,
+      });
+      saveState();
+      renderResidents();
+      renderResult();
+      const inputs = residentsList.querySelectorAll(".name-input");
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+
+    resetAbsencesBtn.addEventListener("click", () => {
+      state.residents.forEach((r) => (r.absence = 0));
+      saveState();
+      renderResidents();
+      renderResult();
+    });
+
+    // --- Инициализация ---
+    initTheme();
+    loadState();
+    totalInput.value = state.total;
+    dateStartInput.value = state.start;
+    dateEndInput.value = state.end;
+    renderResidents();
+    renderResult();
+  </script>
+</body>
+</html>
